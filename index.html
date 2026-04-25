@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telugu Dumb Charades</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Telugu&family=Baloo+Tamma+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #16162a;
+    --card: #1e1e38;
+    --border: #2e2e55;
+    --gold: #f5c842;
+    --orange: #ff6b35;
+    --teal: #00c9a7;
+    --pink: #e040fb;
+    --text: #eeeeff;
+    --muted: #888aaa;
+    --glow-gold: 0 0 24px #f5c84288;
+    --glow-teal: 0 0 24px #00c9a788;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Baloo Tamma 2', 'Tiro Telugu', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, #1a0a3a 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, #0a1a2a 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .title-te {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    letter-spacing: -1px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 6px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Category Tabs */
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 28px;
+    width: 100%;
+    max-width: 700px;
+  }
+
+  .cat-btn {
+    padding: 10px 22px;
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-btn .icon { font-size: 1.2rem; }
+
+  .cat-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .cat-btn.active {
+    color: #000;
+    font-weight: 800;
+    transform: translateY(-2px);
+    box-shadow: var(--glow-gold);
+  }
+
+  .cat-btn[data-cat="movies"].active { background: var(--gold); border-color: var(--gold); }
+  .cat-btn[data-cat="songs"].active  { background: var(--teal); border-color: var(--teal); box-shadow: var(--glow-teal); color: #000; }
+  .cat-btn[data-cat="dialogues"].active { background: var(--orange); border-color: var(--orange); }
+  .cat-btn[data-cat="home"].active { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 24px #e040fb88; }
+
+  /* Info bar */
+  .info-bar {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge .count {
+    font-weight: 800;
+    color: var(--gold);
+    font-size: 1.05rem;
+  }
+
+  /* Word Card */
+  .word-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 32px;
+    min-height: 200px;
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s ease;
+  }
+
+  .word-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, #f5c84210 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .word-card.reveal {
+    animation: cardPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes cardPop {
+    0%   { transform: scale(0.85); opacity: 0; }
+    60%  { transform: scale(1.04); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .cat-label {
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  .word-display {
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    font-weight: 800;
+    line-height: 1.6;
+    color: var(--text);
+    font-family: 'Tiro Telugu', 'Baloo Tamma 2', sans-serif;
+    white-space: pre-line;
+    text-align: center;
+  }
+
+  .word-display.empty {
+    color: var(--muted);
+    font-size: 1.1rem;
+    font-weight: 400;
+    font-family: 'Baloo Tamma 2', sans-serif;
+    font-style: italic;
+  }
+
+  .word-num {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* Buttons */
+  .actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .btn {
+    padding: 14px 32px;
+    border-radius: 50px;
+    border: none;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: #000;
+    box-shadow: 0 4px 20px #f5c84244;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px #f5c84266;
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 2px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    transform: translateY(-2px);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: #ff4f4f;
+    border: 2px solid #ff4f4f33;
+  }
+
+  .btn-danger:hover {
+    background: #ff4f4f18;
+    transform: translateY(-2px);
+  }
+
+  /* Used words */
+  .used-section {
+    width: 100%;
+    max-width: 700px;
+  }
+
+  .used-title {
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .used-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+
+  .used-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: 'Tiro Telugu', sans-serif;
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .done-msg {
+    text-align: center;
+    color: var(--teal);
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 20px;
+    border: 2px dashed var(--teal);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  footer {
+    margin-top: 40px;
+    color: #444466;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-te">డంబ్ చరేడ్స్ 🎭</div>
+  <div class="subtitle">Telugu Word Picker · Offline Game</div>
+</header>
+
+<!-- Category selector -->
+<div class="categories">
+  <button class="cat-btn active" data-cat="movies"><span class="icon">🎬</span> సినిమాలు</button>
+  <button class="cat-btn" data-cat="songs"><span class="icon">🎵</span> పాటలు</button>
+  <button class="cat-btn" data-cat="dialogues"><span class="icon">💬</span> డైలాగులు</button>
+  <button class="cat-btn" data-cat="home"><span class="icon">🏠</span> గృహోపకరణాలు</button>
+</div>
+
+<!-- Info bar -->
+<div class="info-bar">
+  <div class="badge">మిగిలినవి: <span class="count" id="remaining">0</span></div>
+  <div class="badge">వాడినవి: <span class="count" id="used-count">0</span></div>
+  <div class="badge">మొత్తం: <span class="count" id="total">0</span></div>
+</div>
+
+<!-- Word display -->
+<div class="word-card" id="word-card">
+  <div class="cat-label" id="cat-label">సినిమాలు</div>
+  <div class="word-display empty" id="word-display">క్యాటగిరీ ఎంచుకుని "తీయి" నొక్కండి</div>
+</div>
+
+<!-- Actions -->
+<div class="actions">
+  <button class="btn btn-primary" id="pick-btn">🎲 పదం తీయి</button>
+  <button class="btn btn-secondary" id="reset-cat-btn">↺ ఈ కేటగిరీ రీసెట్</button>
+  <button class="btn btn-danger" id="reset-all-btn">⚠ అన్నీ రీసెట్</button>
+</div>
+
+<!-- Used words -->
+<div class="used-section">
+  <div class="used-title" id="used-title" style="display:none">వాడిన పదాలు</div>
+  <div class="used-list" id="used-list"></div>
+</div>
+
+<footer>100% Offline · No internet needed after page load</footer>
+
+<script>
+const DATA = {
+  movies: [
+    // Mega Blockbusters
+    "బాహుబలి: ది బిగినింగ్", "బాహుబలి 2: ది కన్క్లూజన్", "మగధీర", "ఆర్ఆర్ఆర్", "పుష్ప: ది రైజ్",
+    "పుష్ప 2: ది రూల్", "సాలార్", "కల్కి 2898 ఏడి", "దేవర", "గేమ్ చేంజర్",
+    // Allu Arjun
+    "అర్య", "అర్య 2", "పోకిరి", "జులాయి", "రేస్ గుర్రం",
+    "ఎస్/ఓ సత్యమూర్తి", "సారిలేరు నీకేవ్వరు", "అల వైకుంఠపురంలో",
+    // Mahesh Babu
+    "ఒక్కడు", "అతడు", "పోకిరి", "కంబినేషన్", "దూకుడు",
+    "శ్రీమంతుడు", "బిజినెస్‌మ్యాన్", "మహర్షి", "సర్కారు వారి పాట", "గుంటూరు కారం",
+    // Prabhas
+    "చతుష్టయం", "మిర్చి", "రెబెల్", "దర్లింగ్", "రాధే శ్యామ్",
+    // Ram Charan
+    "మగాధీర", "రాచ్చస్తపావులు", "యేవడు", "ఆర్‌సీఏ", "వెంకటేశ్వర రావు",
+    // Jr. NTR
+    "స్టూడెంట్ నంబర్ 1", "అదితి", "సింహాద్రి", "యమదొంగ", "బ్రిందావనం",
+    "రాఘవేంద్ర", "జనతా గ్యారేజ్",
+    // Classics & Evergreens
+    "రోజా", "గీతాంజలి", "శంకరాభరణం", "మయూరి", "స్వాతి ముత్యం",
+    "సాగర సంగమం", "సీతారామయ్య గారి మనవరాలు", "ప్రేమాభిషేకం",
+    // Recent Hits
+    "అర్జున్ రెడ్డి", "మహానటి", "జెర్సీ", "ఫిదా", "భలే భలే మగాడివోయ్",
+    "బొమ్మరిల్లు", "అత్తారింటికి దారేది", "సీతమ్మ వాకిట్లో సిరిమల్లె చెట్టు",
+    "కంచె", "రుద్రమదేవి", "సమ్మోహనం", "గబ్బర్ సింగ్", "మర్యాద రామన్న",
+    "డియర్ కామ్రేడ్", "అంతరిక్షం 2024", "హను మాన్"
+  ],
+
+  songs: [
+    // Each entry is a two-line song lyric
+    "నాటు నాటు నాటు నాటు\nనాట్యమాడే నేలపై",
+    "సారంగ దరియా దరియా\nపాట పాడే చెలియా",
+    "రారా రా చిన్నా రారా\nరాజా నీకై నేను వేచానురా",
+    "ఏ తీరంగా నీకు\nఎదురు నిల్వను నేను",
+    "పెళ్ళంటే పెళ్ళే కాదు\nపెళ్ళి అంటే నిన్ను పెళ్ళాడడం",
+    "జగదానందకారక జయ జానకీప్రాణ\nజయ సకల సురముని వందిత పదారవింద",
+    "లాహిరి లాహిరి లాహిరిలో\nతేలిపోతున్నాను నీలో",
+    "చిన్నారి పొన్నారి నీ కళ్ళు చూస్తే\nచంద్రుని వెన్నెల జల్లులు కురిసే",
+    "ఓ ప్రియా ఓ ప్రియా ఏమైపోయావు\nఈ విరహంలో నా మనసు తపించింది",
+    "నువ్వు నాకు నచ్చావు నచ్చావు\nనా మనసు దోచావు దోచావు",
+    "తెలుగు వీర లేవర తెలుగు వీర లేవర\nతెలుగు గడ్డ మీద తెలుగు జాతి జీవర",
+    "మల్లెపూల జల్లులో\nమల్లెల తావులో నేను",
+    "అమ్మ అంటే ఆకాశం\nనాన్న అంటే నీడ",
+    "పోరా పోరా పోరా పోరా\nపోరు లేని బతుకు బోరు",
+    "ఈగా ఈగా నల్లని ఈగా\nఏ పూల్లో నీతో ఉన్నావు",
+    "జాబిల్లి నువ్వంటే ఇష్టం\nజాబిల్లి నువ్వే నా స్వప్నం",
+    "ఆడేయి పాడేయి మనసా\nఆనందం నింపుకో",
+    "ఒక్కడే ఒక్కడే ఏ పనైనా\nఒంటరిగా చేయగలనా",
+    "నిన్ను చూసిన దినం నుండి\nమనసు మారిపోయింది నాది",
+    "గజని గజని నీ పేరు\nగుండెలో నిన్ను దాచాను",
+    "ఇంత అందంగా ఉన్నావే\nఇంత మురిపాన ఉన్నావే",
+    "బ్రహ్మముకొక్కడే అందగాడు\nపోల్చరాని వాడు",
+    "ప్రేమికుల వేళలో\nపూల మాలలు వేసాను",
+    "ఓ సీతమ్మ సీతమ్మ\nఓ పాలపిట్ట చెప్పు",
+    "నువ్వే నువ్వే నా జీవితం\nనువ్వే లేకపోతే ఏమి లేదు",
+    "రారా మహానుభావా\nపరమేశ్వరా నీ చరణం",
+    "కూచిపూడి లలన కళాకారి\nనాట్య శాస్త్ర సాగరి",
+    "వేమన వేమన నీ పద్యాలు\nతెలుగు జాతి ఆణిముత్యాలు",
+    "చందమామ రావే జాబిల్లి రావే\nవెన్నముద్ద తింటావా",
+    "జో అచ్యుతానంద జో జో ముకుందా\nరావే రావే రావే రావే",
+    "అడవి రాముడు వేటకు వెళ్ళాడు\nలేళ్ళ గుంపులో వేటాడాడు",
+    "మాటే వరం మాటే ఆయుధం\nమాటే జీవితానికి మార్గం",
+    "దేవుడా దేవుడా ఏమి చేశావురా\nఈ ప్రేమని ఇచ్చావురా",
+    "నీలి నీలి ఆకాశం నీలి నీలి\nతారలు కలలై తళతళ మెరిశాయి",
+    "పిట్ట గొడుగు పట్టుకుని\nపోయింది పక్కన కూర్చోని",
+    "పాట పాడనా పడవ వేయనా\nఈ నదిలో కలిసి ఈదనా",
+    "ఏ రోజైనా ఏ వేళైనా\nనీ గుర్తే నాకు వస్తుంది",
+    "మోహమే నా జీవితం\nనీవే నా ఆశల కిరణం",
+    "రాజా నీ మాట విన్నాను\nరాజ్యమేలే ఆశ వదిలాను",
+    "పదహారేళ్ళ వయసులో\nపరిచయమైందే ప్రేమ",
+    "అలా అలా వెళ్ళిపోకు\nనన్ను ఒంటరిగా వదిలిపోకు",
+    "ఈ వేళ ఈ రాత్రి\nఇంత అందంగా ఉందెందుకు",
+    "సిరివెన్నెల సిరివెన్నెల\nసిరిసిరిమువ్వ పాటవిన్నావా",
+    "మనసున మనసై బ్రతుకున బ్రతికై\nఒక్కటే మనం అనిపించాలి",
+    "కోయిలమ్మ పాటా కోయిలమ్మ\nఆ మాధుర్యం ఏది"
+  ],
+
+  dialogues: [
+    "నేను బాహుబలిని!",
+    "ఎందుకు భీమాని చంపావు కట్టప్ప?",
+    "జై మహిష్మతి!",
+    "నా చేత్తో నేనే నా జీవితం నాశనం చేసుకున్నా",
+    "ఒక్కడే వంద మందిని చంపగలడు...",
+    "పోలీసు లాఠీ దెబ్బకి ముక్కు పగిలింది",
+    "ఒకే ఒక్క నిమిషం ఉంటే చాలు!",
+    "నీ మొహం చూస్తే ముఖం చిరాకు పడుతోంది",
+    "మనిషిని మనిషి ప్రేమించకపోతే పశువుకు తేడా ఏముంది?",
+    "అమ్మ కన్నీళ్ళు నాకు మంత్రం!",
+    "నా జీవితంలో తిరిగి వచ్చే వసంతం ఉందని అనుకోలేదు",
+    "ఇది నా ప్రేమ, ఇది నా ప్రాణం",
+    "విజయం సాధించే వరకు ఆగను!",
+    "నీ మనసు నా మనసు ఒకటే",
+    "ప్రేమ అంటే త్యాగం!",
+    "ఈ ప్రపంచంలో ఏదైనా సాధ్యమే - కష్టపడితే",
+    "మనం పుట్టిన దేశం మనల్ని కంటిపాపలా చూసుకుంటుంది",
+    "తల్లిని తలచుకుంటే కడుపు నిండుతుంది",
+    "ధైర్యంగా నిలబడు, జగమే తలవంచుతుంది",
+    "నేను ఒంటరిగా వెళ్తా, కానీ గెలుపు తీసుకొస్తా",
+    "ఆకలి ఉన్న వాళ్ళకి ఆహారం, బాధలో ఉన్న వాళ్ళకి ఊరట",
+    "నువ్వు నా కళ్ళలో జీవిస్తావు",
+    "ఈ భూమి మీద అందరికీ స్వేచ్ఛ ఉండాలి",
+    "నా కన్నీళ్ళు నా బలహీనత కాదు, నా బలం",
+    "పగ తీర్చుకోవడం నా ధ్యేయం!",
+    "నేను మీ సేవకుడిని కాను, పోరాటపటువును",
+    "రాజ్యమేలే వాడికి ప్రజలే శక్తి",
+    "ఒక తల్లి బాధ చూస్తే రాయి కూడా కరుగుతుంది",
+    "న్యాయం కోసం ఎంత దూరమైనా వెళ్తా",
+    "జీవితం ఒక సవాలు, దాన్ని స్వీకరించు",
+    "మా నాన్న నా హీరో!",
+    "ఈ నేలకి నా రక్తంతో నీళ్ళు పోస్తా",
+    "నేను తెలుగు వాడిని - ఇది నా గర్వం!",
+    "ప్రేమకు వయసు అడ్డు రాదు",
+    "సత్యమే నా శక్తి, నిజాయితీయే నా ఆయుధం"
+  ],
+
+  home: [
+    "అద్దం", "కుర్చీ", "మంచం", "బల్ల", "అలమర",
+    "దిండు", "దుప్పటి", "తెర", "గుమ్మం", "కిటికీ",
+    "పంఖా", "ఫ్రిజ్జు", "వంట నీళ్ళ కుండ", "చిమ్నీ", "గ్యాస్ పొయ్యి",
+    "కళాయి", "గిన్నె", "గరిట", "చేటి", "జల్లెడ",
+    "గిలాసు", "పళ్ళెం", "గంగాళం", "ప్రెషర్ కుక్కర్", "మిక్సీ",
+    "వాషింగ్ మిషన్", "ఊడ్చే చీపురు", "అగ్గిపెట్టె", "కొడవలి", "నూతి తాడు",
+    "నేల తడి గుడ్డ", "బకెట్", "మగ్గు", "అటకం", "సోఫా",
+    "తివాచీ", "వాల్ క్లాక్", "దీపం", "అగరబత్తి స్టాండ్", "పూజా మందిరం",
+    "బాత్‌రూమ్ తడి గుడ్డ", "టవల్", "సబ్బు", "దంత పళ్ళెం",
+    "ఇస్తిరీ పెట్టె", "దుస్తుల గాడి", "హేంగర్", "సూట్‌కేసు", "చెప్పులు స్టాండ్",
+    "పాల పాత్ర", "జాడీ", "బాడిగ", "రోట్టెం", "రోకలి",
+    "ఉప్పు కుండ", "చింత పండు పాత్ర", "నూనె సీసా", "పసుపు డబ్బా",
+    "పేపర్ స్టాండ్", "రిమోట్ కంట్రోల్", "టెలివిజన్", "రేడియో",
+    "కంప్యూటర్ కుర్చీ", "ల్యాప్‌టాప్ బ్యాగ్", "చార్జర్",
+    "ఏర్ కూలర్", "నీళ్ళ ఫిల్టర్", "మోటర్ పంప్",
+    "విద్యుత్ కన్నెక్షన్ బోర్డు", "పవర్ స్విచ్", "బల్బు",
+    "పైన్ ఫ్రేమ్", "ఫొటో ఫ్రేమ్", "పుస్తకాల అలమర",
+    "పిల్లల మంచం", "ఊయల", "ఆట వస్తువు పెట్టె",
+    "డస్ట్ బిన్", "చేట", "అంట్ల గిన్నె", "అంట్ల పొడి",
+    "నేల సబ్బు", "కిచెన్ స్కాచ్", "నీళ్ళ కాన్",
+    "పళ్ళాలు పెట్టే స్టాండ్", "గ్యాస్ సిలిండర్", "కిచెన్ నేప్కిన్",
+    "టేబుల్ క్లాత్", "డైనింగ్ టేబుల్", "ఇనుప పెట్టె",
+    "తాళం చెవి", "డోర్ బెల్", "ఇంటి పేరు బోర్డు"
+  ]
+};
+
+const CAT_LABELS = {
+  movies:    "సినిమాలు 🎬",
+  songs:     "పాటలు 🎵",
+  dialogues: "డైలాగులు 💬",
+  home:      "గృహోపకరణాలు 🏠"
+};
+
+// State
+let currentCat = 'movies';
+let usedMap = { movies: new Set(), songs: new Set(), dialogues: new Set(), home: new Set() };
+
+// Try to restore from localStorage (optional persistence)
+try {
+  const saved = localStorage.getItem('dc_used');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    for (const k in parsed) usedMap[k] = new Set(parsed[k]);
+  }
+} catch(e) {}
+
+function saveState() {
+  try {
+    const obj = {};
+    for (const k in usedMap) obj[k] = [...usedMap[k]];
+    localStorage.setItem('dc_used', JSON.stringify(obj));
+  } catch(e) {}
+}
+
+function updateUI() {
+  const pool = DATA[currentCat];
+  const used = usedMap[currentCat];
+  const remaining = pool.length - used.size;
+
+  document.getElementById('remaining').textContent = remaining;
+  document.getElementById('used-count').textContent = used.size;
+  document.getElementById('total').textContent = pool.length;
+  document.getElementById('cat-label').textContent = CAT_LABELS[currentCat];
+
+  // Used chips
+  const list = document.getElementById('used-list');
+  const title = document.getElementById('used-title');
+  if (used.size === 0) {
+    list.innerHTML = '';
+    title.style.display = 'none';
+  } else {
+    title.style.display = 'block';
+    list.innerHTML = [...used].map(w =>
+      `<span class="used-chip">${w}</span>`
+    ).join('');
+  }
+}
+
+function pickWord() {
+  const pool = DATA[currentCat];
+  const used = usedMap[currentCat];
+  const available = pool.filter(w => !used.has(w));
+
+  const card = document.getElementById('word-card');
+  const display = document.getElementById('word-display');
+
+  if (available.length === 0) {
+    display.className = 'word-display empty';
+    display.textContent = '🎉 అన్ని పదాలు అయిపోయాయి! రీసెట్ చేయండి.';
+    return;
+  }
+
+  const word = available[Math.floor(Math.random() * available.length)];
+  used.add(word);
+  saveState();
+
+  display.className = 'word-display';
+  display.textContent = word;
+
+  card.classList.remove('reveal');
+  void card.offsetWidth;
+  card.classList.add('reveal');
+
+  const num = pool.length - (pool.length - used.size);
+  document.getElementById('word-num')?.remove?.();
+  const numEl = document.createElement('div');
+  numEl.className = 'word-num';
+  numEl.id = 'word-num';
+  numEl.textContent = `${used.size} / ${pool.length}`;
+  card.appendChild(numEl);
+
+  updateUI();
+}
+
+function resetCat() {
+  usedMap[currentCat] = new Set();
+  saveState();
+  const display = document.getElementById('word-display');
+  display.className = 'word-display empty';
+  display.textContent = '"తీయి" నొక్కి పదం తీయండి';
+  document.getElementById('word-num')?.remove?.();
+  updateUI();
+}
+
+function resetAll() {
+  for (const k in usedMap) usedMap[k] = new Set();
+  saveState();
+  const display = document.getElementById('word-display');
+  display.className = 'word-display empty';
+  display.textContent = '"తీయి" నొక్కి పదం తీయండి';
+  document.getElementById('word-num')?.remove?.();
+  updateUI();
+}
+
+// Category buttons
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+
+    const display = document.getElementById('word-display');
+    display.className = 'word-display empty';
+    display.textContent = '"తీయి" నొక్కి పదం తీయండి';
+    document.getElementById('word-num')?.remove?.();
+    updateUI();
+  });
+});
+
+document.getElementById('pick-btn').addEventListener('click', pickWord);
+document.getElementById('reset-cat-btn').addEventListener('click', () => {
+  if (confirm('ఈ కేటగిరీ రీసెట్ చేయాలా?')) resetCat();
+});
+document.getElementById('reset-all-btn').addEventListener('click', () => {
+  if (confirm('అన్ని కేటగిరీలు రీసెట్ చేయాలా?')) resetAll();
+});
+
+// Init
+updateUI();
+</script>
+</body>
+</html>
